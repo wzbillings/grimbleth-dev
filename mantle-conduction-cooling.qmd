@@ -1,0 +1,57 @@
+# Mantle Convection and Cooling
+
+The first step in my simulation is to develop a spatial environment on which to paint my campus. I want to build a map of one (or perhaps two) large landmasses and maybe a few small islands. In my research, I learned that using random noise (like simplex or perlin noise) is the most common way to do this, and then one would choose a cutoff for the water level to fill in oceans. While I'm sure this is a perfectly passable way to generate terrain, and I think this is the method used by a lot of 4x or random map based games, this is what started my descent into insanity.
+
+I was concerned about how this algorithm generates "realistic" "earth-like" landmasses and I realized it tends to take some post-processing steps and massaging to get a "realistic" terrain map. So instead I tried to think about a generative model for this, which forced me to actually learn a bit about how the Earth formed. As a biology major, I knew the major parts of life history on earth, but I never really learned more than superficial details about geology and how the Earth actually, physically formed. My limited understanding is that after a bunch of cosmic stuff happened, the earth was basically an ocean made of lava with a hot core. Over time, natural heat exchange and convection currents induced in this lava lead to surface cooling into original continents, while at the same-ish time, the atmosphere formed. The formation of the atmosphere and development of the water and gas cycles on the planet contributed to weathering and continent formation as well. As the crust cooled and water accumulated, the mantle underneath remained liquid, and the movement of crust fragments under stress across the violently moving liquid mantle (plate tectonics) caused plates to pull apart and come together, in addition to moving around, creating additional differences in elevation.
+
+Honestly, I think figuring out the geology stuff and PDEs might be the hardest part of this project, so good thing it's first, right?
+
+## Scratch work
+
+<!-- SCATCH WORK AFTER THIS POINT
+     MOVE COMPLETED/FORMATTED WORK ABOVE THIS LINE -->
+
+## Simplified 2D convection
+
+```{r}
+Nx <- 100
+Nz <- 50
+dx <- 1/(Nx-1)
+dz <- 1/(Nz-1)
+Ra <- 1e5
+dt <- 1e-5
+nt <- 5000
+
+T <- matrix(0, Nz, Nx)
+
+# Initialize linear conductive profile
+for (j in 1:Nz) {
+  T[j, ] <- 1 - (j-1)/(Nz-1)
+}
+
+# Add small perturbation
+T <- T + matrix(rnorm(Nx*Nz, sd=1e-3), Nz, Nx)
+
+psi <- matrix(0, Nz, Nx)
+omega <- matrix(0, Nz, Nx)
+
+for (t in 1:nt) {
+
+  # 1. compute dT/dx
+	dTdx <- matrix(0, Nz, Nx)
+	
+	dTdx[, 2:(Nx-1)] <-
+		(T[, 3:Nx] - T[, 1:(Nx-2)]) / (2*dx)
+  
+  # 2. solve Poisson for omega
+  
+  # 3. solve Poisson for psi
+  
+  # 4. compute velocity
+  
+  # 5. update T
+  
+  # 6. enforce BCs
+}
+```
+
