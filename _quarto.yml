@@ -1,0 +1,23 @@
+project:
+  type: book
+
+execute:
+  freeze: auto  # re-render only when source changes
+
+book:
+  title: "Grimbleth Development Diary"
+  author: "Zane Billings"
+  date: last-modified
+  date-format: iso
+  chapters:
+    - index.qmd
+    - mantle-convection-cooling.qmd
+    - references.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme:
+      - light: flatly
+      - dark: darkly
