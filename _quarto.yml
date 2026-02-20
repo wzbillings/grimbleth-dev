@@ -20,5 +20,5 @@ bibliography: references.bib
 format:
   html:
     theme:
-      - light: flatly
-      - dark: darkly
+      light: flatly
+      dark: darkly
