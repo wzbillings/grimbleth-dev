@@ -1,5 +1,11 @@
 check_whole_number <- function(x, name, minimum = 1L) {
-  if (length(x) != 1L || is.na(x) || !is.finite(x) || x != as.integer(x) || x < minimum) {
+  valid <- length(x) == 1L &&
+    !is.na(x) &&
+    is.finite(x) &&
+    x >= minimum &&
+    x <= .Machine$integer.max &&
+    x == floor(x)
+  if (!valid) {
     stop(sprintf("`%s` must be a whole number of at least %d.", name, minimum), call. = FALSE)
   }
   as.integer(x)

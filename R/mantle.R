@@ -93,11 +93,12 @@ simulate_mantle_convection <- function(
     stop(sprintf("`initial_elevation` must contain %d finite values.", grid$nx), call. = FALSE)
   }
 
-  saved_steps <- sort(unique(c(
-    0L,
-    seq.int(save_every, n_steps, by = save_every),
-    n_steps
-  )))
+  intermediate_steps <- if (save_every <= n_steps) {
+    seq.int(save_every, n_steps, by = save_every)
+  } else {
+    integer()
+  }
+  saved_steps <- sort(unique(c(0L, intermediate_steps, n_steps)))
   core <- cpp_mantle_simulation(
     temperature = temperature,
     elevation = as.numeric(initial_elevation),

@@ -10,6 +10,13 @@ test_that("simulation grids expose validated coordinates", {
   expect_error(new_simulation_grid(4, 4, dx = 0), "positive")
 })
 
+test_that("grid dimensions beyond the integer range fail cleanly", {
+  expect_error(
+    new_simulation_grid(as.double(.Machine$integer.max) + 1, 4),
+    "whole number"
+  )
+})
+
 test_that("parameter constructors validate and classify settings", {
   mantle <- mantle_params(time_step = 0.02, rayleigh = 80)
   rain <- rainfall_params(wind = "west", noise_sd = 0.1)

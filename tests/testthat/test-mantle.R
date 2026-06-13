@@ -19,6 +19,17 @@ test_that("mantle simulation returns finite fields with expected dimensions", {
   expect_true(all(is.finite(sim$elevation)))
 })
 
+test_that("short runs save their initial and final states", {
+  sim <- simulate_mantle_convection(
+    new_simulation_grid(8, 6),
+    mantle_params(rayleigh = 0, perturbation_sd = 0),
+    n_steps = 5
+  )
+
+  expect_equal(sim$saved_steps, c(0L, 5L))
+  expect_equal(dim(sim$temperature), c(6, 8, 2))
+})
+
 test_that("mantle simulation is deterministic for a fixed seed", {
   grid <- new_simulation_grid(10, 7)
   params <- mantle_params(rayleigh = 8, time_step = 0.01)
