@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 using namespace Rcpp;
 
@@ -27,7 +28,14 @@ PoissonResult solve_streamfunction(
   const double inv_dz2 = 1.0 / (dz * dz);
   const double denominator = 2.0 * (inv_dx2 + inv_dz2);
 
-  std::fill(psi.begin(), psi.end(), 0.0);
+  for (int i = 0; i < nx; ++i) {
+    psi(0, i) = 0.0;
+    psi(nz - 1, i) = 0.0;
+  }
+  for (int j = 0; j < nz; ++j) {
+    psi(j, 0) = 0.0;
+    psi(j, nx - 1) = 0.0;
+  }
   bool converged = false;
   int iteration = 0;
 
@@ -261,6 +269,7 @@ List cpp_mantle_simulation(
   int max_substeps_used = 0;
   int poisson_failures = 0;
   int max_poisson_iterations = 0;
+  std::vector<int> poisson_iterations;
   double max_abs_velocity = 0.0;
   double min_temperature = R_PosInf;
   double max_temperature = R_NegInf;
@@ -303,6 +312,7 @@ List cpp_mantle_simulation(
         sor_omega
       );
       max_poisson_iterations = std::max(max_poisson_iterations, poisson.iterations);
+      poisson_iterations.push_back(poisson.iterations);
       if (!poisson.converged) {
         ++poisson_failures;
       }
@@ -380,6 +390,7 @@ List cpp_mantle_simulation(
     sor_omega
   );
   max_poisson_iterations = std::max(max_poisson_iterations, final_poisson.iterations);
+  poisson_iterations.push_back(final_poisson.iterations);
   if (!final_poisson.converged) {
     ++poisson_failures;
   }
@@ -397,6 +408,7 @@ List cpp_mantle_simulation(
       _["max_substeps_used"] = max_substeps_used,
       _["poisson_failures"] = poisson_failures,
       _["max_poisson_iterations"] = max_poisson_iterations,
+      _["poisson_iterations"] = wrap(poisson_iterations),
       _["max_abs_velocity"] = max_abs_velocity,
       _["min_temperature"] = min_temperature,
       _["max_temperature"] = max_temperature

@@ -128,3 +128,33 @@ test_that("large requested steps trigger reported adaptive substeps", {
   )
   expect_gt(sim$diagnostics$max_substeps_used, 1)
 })
+
+test_that("successive streamfunction solves use a warm start", {
+  grid <- new_simulation_grid(15, 11)
+  initial <- outer(seq(1, 0, length.out = grid$nz), rep(1, grid$nx))
+  initial[6, 8] <- initial[6, 8] + 0.25
+  params <- mantle_params(
+    rayleigh = 10,
+    thermal_diffusivity = 0,
+    surface_cooling = 0,
+    time_step = 1e-10,
+    perturbation_sd = 0,
+    poisson_tolerance = 1e-8,
+    poisson_max_iter = 2000,
+    uplift_rate = 0,
+    thermal_uplift_rate = 0,
+    elevation_smoothing = 0,
+    erosion_rate = 0
+  )
+  sim <- simulate_mantle_convection(
+    grid,
+    params,
+    n_steps = 2,
+    save_every = 2,
+    initial_temperature = initial
+  )
+
+  iterations <- sim$diagnostics$poisson_iterations
+  expect_gte(length(iterations), 3)
+  expect_lt(iterations[[2]], iterations[[1]])
+})
