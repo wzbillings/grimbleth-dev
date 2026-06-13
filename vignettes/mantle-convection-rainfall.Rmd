@@ -1,0 +1,170 @@
+---
+title: "Mantle Convection, Surface Elevation, and Rainfall"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mantle Convection, Surface Elevation, and Rainfall}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(grimblethsim)
+```
+
+## Purpose
+
+`grimblethsim` provides a toy-but-mechanistic environment generator for the
+larger Grimbleth teaching simulation. This first release links heat transport
+through a two-dimensional mantle cross-section, surface uplift and subsidence,
+and rainfall that responds to topography and prevailing wind.
+
+The model is inspectable and reproducible, but it is not a validated
+geophysical or atmospheric solver. All values below use arbitrary simulation
+units.
+
+## Numerical assumptions
+
+Temperature follows an advection-diffusion equation. Centered finite
+differences approximate diffusion, while first-order upwind differences make
+explicit advection robust at the cost of numerical diffusion. The lower
+boundary has a fixed hot temperature, the side boundaries have zero normal
+temperature gradient, and the surface loses heat through a linear sink toward
+the configured top temperature.
+
+The velocity field is a Darcy--Boussinesq-style approximation. At each internal
+step, a streamfunction is solved from horizontal temperature gradients. Its
+curl is divergence-free, with warm anomalies tending to rise and cool
+anomalies tending to sink. This avoids claiming to solve full mantle momentum,
+pressure, viscosity, or plate motion.
+
+Requested time steps are divided automatically when diffusion, advection,
+surface cooling, or elevation smoothing would violate a conservative explicit
+stability limit. The result records the number of internal substeps and
+streamfunction iterations.
+
+## Small reproducible simulation
+
+The evaluated vignette uses a small grid so package checks remain quick.
+
+```{r settings}
+grid <- new_simulation_grid(nx = 32, nz = 16)
+
+mantle <- mantle_params(
+  thermal_diffusivity = 0.1,
+  rayleigh = 8,
+  surface_cooling = 0.2,
+  time_step = 0.005,
+  uplift_rate = 0.05,
+  thermal_uplift_rate = 0.02,
+  elevation_smoothing = 0.05,
+  erosion_rate = 0.002
+)
+
+rain <- rainfall_params(
+  base_rainfall = 1,
+  wind = "east",
+  orographic_strength = 2,
+  depletion_rate = 0.08,
+  noise_sd = 0.03
+)
+
+simulation <- simulate_landscape(
+  grid = grid,
+  mantle = mantle,
+  rainfall = rain,
+  n_steps = 40,
+  save_every = 10,
+  seed = 2026
+)
+
+simulation
+simulation$diagnostics
+```
+
+## Temperature
+
+The initial condition is a conductive hot-to-cool profile with a tapered
+seeded perturbation. The final field reflects diffusion, surface heat loss, and
+the simplified circulation.
+
+```{r temperature-initial}
+plot_temperature(simulation, snapshot = "initial")
+```
+
+```{r temperature-final}
+plot_temperature(simulation, snapshot = "final")
+```
+
+## Elevation and rainfall
+
+Near-surface vertical flow and thermal anomalies alter elevation. Diffusive
+smoothing and linear erosion keep the profile from accumulating sharp,
+unstable features. Rainfall then sweeps from west to east: rising terrain
+enhances rain, and moisture depletion creates a leeward rain shadow.
+
+```{r elevation}
+plot_elevation(simulation)
+```
+
+```{r rainfall}
+plot_rainfall(simulation)
+```
+
+```{r cross-section}
+cross_section <- tibble::as_tibble(simulation, component = "rainfall")
+
+old_par <- par(mar = c(4, 4, 1, 4) + 0.1)
+plot(
+  cross_section$x,
+  cross_section$elevation,
+  type = "l",
+  col = "#6a3d2f",
+  lwd = 2,
+  xlab = "Horizontal position",
+  ylab = "Elevation"
+)
+par(new = TRUE)
+plot(
+  cross_section$x,
+  cross_section$rainfall,
+  type = "l",
+  col = "#24658a",
+  lwd = 2,
+  axes = FALSE,
+  xlab = "",
+  ylab = ""
+)
+axis(4, col.axis = "#24658a")
+mtext("Rainfall", side = 4, line = 2.5, col = "#24658a")
+par(old_par)
+```
+
+## Larger optional run
+
+A larger grid gives the circulation and elevation more room to develop, but is
+not evaluated during package checks.
+
+```{r larger-example, eval=FALSE}
+large <- simulate_landscape(
+  grid = new_simulation_grid(nx = 128, nz = 64),
+  mantle = mantle_params(rayleigh = 20, time_step = 0.0025),
+  rainfall = rainfall_params(wind = "west", noise_sd = 0.02),
+  n_steps = 1000,
+  save_every = 100,
+  seed = 2026
+)
+```
+
+## Future integration
+
+The final elevation and rainfall fields are intended to become inputs to later
+modules. Planned work includes water levels and drainage, groundwater flow,
+grimbleth transport and diffusion, biome and city placement, environmental
+exposure, and finally Klaron's gortensia incidence. None of those processes is
+implemented here, which keeps this release focused on terrain and climate.

@@ -11,7 +11,54 @@
 > You can also assume the temperature and population measurements are completely accurate.
 > You know that Klaron's gortensia is a chronic multifactorial condition with no single deterministic cause. Several environmental, (epi)genetic, and time-varying exposures can contribute to the development of Klaron's gortensia. You can assume that we have a 100\% accurate diagnostic method for Klaron's gortensia.
 
-Eventually, there will be a companion package where I move reusable code, and a pipeline for implementing an example I can use for teaching.
+The repository root now contains `grimblethsim`, while the existing Quarto
+development diary remains alongside it as development material.
+
+## Terrain and climate package
+
+`grimblethsim` 0.1.0 is the first working terrain and climate module. It
+simulates a stylized two-dimensional mantle cross-section, derives a
+one-dimensional surface elevation profile, and applies directional orographic
+rainfall. All quantities use arbitrary simulation units, and the model is
+intended for teaching and synthetic-data generation rather than validated
+geophysics.
+
+Install the local package and run a small reproducible landscape:
+
+```r
+install.packages(".", repos = NULL, type = "source")
+library(grimblethsim)
+
+landscape <- simulate_landscape(
+  grid = new_simulation_grid(nx = 32, nz = 16),
+  mantle = mantle_params(rayleigh = 8, time_step = 0.005),
+  rainfall = rainfall_params(wind = "east", noise_sd = 0.05),
+  n_steps = 40,
+  save_every = 10,
+  seed = 2026
+)
+
+plot_temperature(landscape, snapshot = "final")
+plot_elevation(landscape)
+plot_rainfall(landscape)
+```
+
+The returned object exposes temperature and elevation histories, final
+velocity and streamfunction fields, rainfall, moisture, settings, seeds, and
+numerical diagnostics. Use `tibble::as_tibble()` with `component =
+"temperature"`, `"elevation"`, `"velocity"`, or `"rainfall"` for long-form
+inspection.
+
+Run the tests and vignette with:
+
+```r
+devtools::test()
+devtools::build_vignettes()
+vignette("mantle-convection-rainfall", package = "grimblethsim")
+```
+
+The original Quarto development diary can still be rendered separately with
+`quarto render`.
 
 ## Bug and typo reports
 
