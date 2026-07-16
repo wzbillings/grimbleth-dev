@@ -1,0 +1,168 @@
+---
+title: "Orographic Rainfall"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Orographic Rainfall}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(grimbleth)
+```
+
+## Role In The Simulation
+
+Rainfall is the second implemented environmental layer in `grimbleth`. It turns
+terrain into a simple moisture pattern that later stages can use for hydrology,
+settlement, exposure transport, and disease-risk covariates.
+
+The model is intentionally small. Moisture is swept from the upwind edge,
+positive upwind slopes enhance rainfall, and rainfall depletes the remaining
+moisture proxy. This is not a weather model, but it creates interpretable
+windward and leeward structure.
+
+## One-Dimensional Terrain
+
+A one-dimensional elevation profile can come from the mantle model or from any
+numeric vector.
+
+```{r terrain}
+terrain <- c(0, 0.1, 0.4, 1.0, 1.6, 1.2, 0.7, 0.3, 0.1, 0)
+
+rain <- rainfall_params(
+  base_rainfall = 1,
+  wind = "east",
+  orographic_strength = 2,
+  depletion_rate = 0.08,
+  noise_sd = 0
+)
+
+rain
+```
+
+```{r rainfall-vector}
+rainfall <- simulate_rainfall(terrain, rain)
+rainfall
+```
+
+```{r rainfall-tidy}
+rainfall_data <- tibble::as_tibble(rainfall)
+rainfall_data
+```
+
+```{r rainfall-plot}
+plot_rainfall(rainfall)
+```
+
+## Wind Direction
+
+For profiles, wind can move eastward or westward. Reversing the wind reverses
+which side receives the first moisture supply.
+
+```{r wind-direction}
+eastward <- simulate_rainfall(
+  terrain,
+  rainfall_params(wind = "east", orographic_strength = 2, depletion_rate = 0.08)
+)
+
+westward <- simulate_rainfall(
+  terrain,
+  rainfall_params(wind = "west", orographic_strength = 2, depletion_rate = 0.08)
+)
+
+data.frame(
+  x = seq_along(terrain) - 1L,
+  terrain = terrain,
+  eastward = eastward$rainfall,
+  westward = westward$rainfall
+)
+```
+
+## Seeded Noise
+
+Optional multiplicative lognormal noise is useful when a perfectly smooth
+rainfall profile would make later examples feel too deterministic. Seeded calls
+preserve reproducibility.
+
+```{r seeded-noise}
+noisy_a <- simulate_rainfall(
+  terrain,
+  rainfall_params(wind = "east", noise_sd = 0.05),
+  seed = 2026
+)
+
+noisy_b <- simulate_rainfall(
+  terrain,
+  rainfall_params(wind = "east", noise_sd = 0.05),
+  seed = 2026
+)
+
+identical(noisy_a$rainfall, noisy_b$rainfall)
+```
+
+## Matrix Terrain
+
+Matrix terrain supports two-dimensional examples. Rows are west-to-east
+transects and columns are south-to-north transects, so the wind can move east,
+west, north, or south.
+
+```{r matrix-terrain}
+heightmap <- outer(
+  seq(-1, 1, length.out = 20),
+  seq(-1, 1, length.out = 16),
+  function(x, y) exp(-3 * (x^2 + y^2))
+)
+
+matrix_rainfall <- simulate_rainfall(
+  heightmap,
+  rainfall_params(wind = "north", depletion_rate = 0.04)
+)
+
+dim(matrix_rainfall$rainfall)
+head(tibble::as_tibble(matrix_rainfall))
+```
+
+```{r matrix-rainfall-plot}
+plot_rainfall(matrix_rainfall)
+```
+
+## Connecting Mantle And Rainfall
+
+Most users will call `simulate_landscape()` for the first implemented workflow.
+It runs mantle convection, passes the final elevation profile into the rainfall
+model, and returns a combined object with component results.
+
+```{r landscape-wrapper}
+landscape <- simulate_landscape(
+  grid = new_simulation_grid(nx = 32, nz = 16),
+  mantle = mantle_params(rayleigh = 8, time_step = 0.005),
+  rainfall = rainfall_params(wind = "east", noise_sd = 0.03),
+  n_steps = 40,
+  save_every = 10,
+  seed = 2026
+)
+
+landscape
+```
+
+```{r landscape-rainfall}
+plot_elevation(landscape)
+plot_rainfall(landscape)
+```
+
+```{r landscape-tidy}
+head(tibble::as_tibble(landscape, component = "rainfall"))
+```
+
+## Next Uses
+
+Rainfall is currently the last implemented environmental layer. Planned stages
+will use terrain and rainfall to define water bodies, drainage, groundwater,
+biomes, settlement, grimbleth transport, and finally epidemiologic observation.

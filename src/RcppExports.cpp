@@ -12,7 +12,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 // cpp_mantle_simulation
 List cpp_mantle_simulation(NumericMatrix temperature, NumericVector elevation, const double dx, const double dz, const List params, const IntegerVector save_steps);
-RcppExport SEXP _grimblethsim_cpp_mantle_simulation(SEXP temperatureSEXP, SEXP elevationSEXP, SEXP dxSEXP, SEXP dzSEXP, SEXP paramsSEXP, SEXP save_stepsSEXP) {
+RcppExport SEXP _grimbleth_cpp_mantle_simulation(SEXP temperatureSEXP, SEXP elevationSEXP, SEXP dxSEXP, SEXP dzSEXP, SEXP paramsSEXP, SEXP save_stepsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -28,11 +28,11 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_grimblethsim_cpp_mantle_simulation", (DL_FUNC) &_grimblethsim_cpp_mantle_simulation, 6},
+    {"_grimbleth_cpp_mantle_simulation", (DL_FUNC) &_grimbleth_cpp_mantle_simulation, 6},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_grimblethsim(DllInfo *dll) {
+RcppExport void R_init_grimbleth(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }

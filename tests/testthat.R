@@ -1,4 +1,4 @@
 library(testthat)
-library(grimblethsim)
+library(grimbleth)
 
-test_check("grimblethsim")
+test_check("grimbleth")

@@ -1,0 +1,43 @@
+url: https://wzbillings.github.io/grimbleth/
+destination: docs
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  bslib:
+    pkgdown-nav-height: 72px
+
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Overview
+      href: articles/overview.html
+
+articles:
+- title: Simulation Workflow
+  navbar: ~
+  contents:
+  - overview
+  - mantle-convection
+  - orographic-rainfall
+
+reference:
+- title: Setup
+  contents:
+  - new_simulation_grid
+  - mantle_params
+  - rainfall_params
+- title: Simulation
+  contents:
+  - simulate_mantle_convection
+  - simulate_rainfall
+  - simulate_landscape
+- title: Inspection And Plotting
+  contents:
+  - plot_temperature
+  - plot_elevation
+  - plot_rainfall
+  - starts_with("as_tibble")

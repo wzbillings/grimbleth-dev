@@ -1,4 +1,4 @@
-Package: grimblethsim
+Package: grimbleth
 Type: Package
 Title: Stylized Terrain and Climate Simulation
 Version: 0.1.0
@@ -14,8 +14,8 @@ Description: Provides a reproducible, toy-but-mechanistic simulation of a
     teaching and synthetic-data generation. It uses arbitrary simulation units
     and is not a validated geophysical or atmospheric model.
 License: AGPL (>= 3)
-URL: https://github.com/wzbillings/grimbleth-dev
-BugReports: https://github.com/wzbillings/grimbleth-dev/issues
+URL: https://wzbillings.github.io/grimbleth/, https://github.com/wzbillings/grimbleth
+BugReports: https://github.com/wzbillings/grimbleth/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
@@ -29,6 +29,7 @@ LinkingTo:
     Rcpp
 Suggests:
     knitr,
+    pkgdown,
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr

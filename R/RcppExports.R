@@ -2,5 +2,5 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 cpp_mantle_simulation <- function(temperature, elevation, dx, dz, params, save_steps) {
-    .Call(`_grimblethsim_cpp_mantle_simulation`, temperature, elevation, dx, dz, params, save_steps)
+    .Call(`_grimbleth_cpp_mantle_simulation`, temperature, elevation, dx, dz, params, save_steps)
 }

@@ -13,11 +13,23 @@ show the functionality that is currently implemented.
   installation, loading, native routine registration, generated help, tests,
   and examples.
 - Keep the existing GitHub repository and issue URLs because the repository is
-  still named `grimbleth-dev`.
+  still named `grimbleth-dev` until the GitHub repository is renamed as part of
+  this rebuild.
 - Rename the RStudio project file to `grimbleth.Rproj` so the local project
   identity matches the package.
 - Preserve the current simulation API and result classes. Class names such as
   `grimbleth_sim` already match the new package name and do not need migration.
+
+## Repository Organization
+
+The earlier three-repo vision is retired. Instead of splitting development
+notes, package tools, and the final teaching simulation across `grimbleth-dev`,
+`grimbleth-tools`, and `grimbleth`, this repository becomes the single
+package-centered home for the project. The `grimbleth` package will contain the
+simulation engine, pkgdown site, narrative vignettes, and a future reproducible
+pipeline that produces the final simulated dataset for course use. A separate
+learning or exploration website can be created later only if the course-facing
+material grows into a product with needs beyond package documentation.
 
 ## Documentation Architecture
 

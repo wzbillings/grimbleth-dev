@@ -1,8 +1,11 @@
-# grimblethsim 0.1.0
+# grimbleth 0.1.0
 
 ## New simulation package
 
-- Converted the repository root into the `grimblethsim` R package.
+- Converted the repository root into the `grimbleth` R package.
+- Consolidated the earlier multi-repository project plan into this package,
+  which now serves as the simulation engine, documentation site, vignette
+  narrative, and eventual home for the course dataset pipeline.
 - Added a compiled Rcpp finite-difference core for a stylized 2D
   Darcy-Boussinesq thermal convection cross-section.
 - Added fixed hot-bottom, no-flux side, and linearized radiative surface
